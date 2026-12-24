@@ -1,5 +1,5 @@
 use std::{
-    fs, io::{BufReader, prelude::*}, net::{TcpListener, TcpStream}, thread,
+    fs, io::{BufReader, prelude::*}, net::{TcpListener, TcpStream}
 };
 
 use server::ThreadPool;
@@ -18,7 +18,7 @@ fn handle_connection(mut stream: TcpStream) {
     let request_line = buf_reader.lines().next().unwrap().unwrap();
 
     let (status_line, filename) = if request_line == "GET / HTTP/1.1" {
-        ("HTTP/1.1 200 OK", "pages/hello.html")
+        ("HTTP/1.1 200 OK", "pages/index.html")
     } else {
         ("HTTP/1.1 404 NOT FOUND", "pages/404.html")
     };
