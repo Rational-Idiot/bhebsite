@@ -1,5 +1,5 @@
 use std::{
-    fs, io::{BufRead, BufReader, Write}, net::{TcpListener, TcpStream}, path::PathBuf
+    fs::{self, read_dir}, io::{BufRead, BufReader, Write}, net::{TcpListener, TcpStream}, path::PathBuf
 };
 
 use bhebsite::{generator::generator::generate, threadpool::ThreadPool};
@@ -35,12 +35,30 @@ fn main() {
 
 fn handle_connection(mut stream: TcpStream) {
     let buf_reader = BufReader::new(&stream);
-    let request_line = buf_reader.lines().next().unwrap().unwrap();
 
-    let (status_line, filename) = if request_line == "GET / HTTP/1.1" {
-        ("HTTP/1.1 200 OK", "rendered/index.html")
+    let request_line = buf_reader.lines().next().unwrap().unwrap();
+    let mut name = request_line
+        .split_whitespace()
+        .nth(1).unwrap()
+        .trim_start_matches("/");
+
+    if name.is_empty() {
+        name = "index";
+    }
+
+    let files: Vec<String> = read_dir("rendered")
+        .unwrap()
+        .flatten()
+        .map(|e| e.file_name().to_str().unwrap().into())
+        .collect();
+
+    let (status_line, filename) = if files.contains(&format!("{name}.html")) {
+        let mut out = PathBuf::from("rendered");
+        out.push(name);
+        out.set_extension("html");
+        ("HTTP/1.1 200 OK", out)
     } else {
-        ("HTTP/1.1 404 NOT FOUND", "rendered/404.html")
+        ("HTTP/1.1 404 NOT FOUND", PathBuf::from("rendered/404.html"))
     };
 
     let contents = fs::read_to_string(filename).unwrap();
