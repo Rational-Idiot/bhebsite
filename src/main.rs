@@ -33,6 +33,7 @@ fn main() {
     }
 }
 
+// The entire server btw
 fn handle_connection(mut stream: TcpStream) {
     let buf_reader = BufReader::new(&stream);
 
